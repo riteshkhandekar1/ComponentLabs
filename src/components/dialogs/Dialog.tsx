@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { Icon } from '../Icon';
 
 interface DialogProps {
   title: string;
@@ -36,7 +37,7 @@ export function Dialog({ title, description, open, onClose, children }: DialogPr
           {description && <p>{description}</p>}
         </div>
         <button className="icon-button" type="button" aria-label="Close dialog" onClick={onClose}>
-          ×
+          <Icon name="close" />
         </button>
       </div>
       {children}

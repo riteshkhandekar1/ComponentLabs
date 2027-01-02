@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Icon } from './components/Icon';
+import { PerformanceLab } from './components/PerformanceLab';
+import { Select } from './components/Select';
 import { Dialog } from './components/dialogs/Dialog';
 import { DatasetExplorer } from './features/datasets/DatasetExplorer';
 import { inventoryColumns, userColumns } from './features/datasets/columns';
@@ -70,7 +73,7 @@ export default function App() {
             aria-current={dataset === 'users' ? 'page' : undefined}
             onClick={() => switchDataset('users')}
           >
-            <span aria-hidden="true">◎</span> User directory
+            <Icon name="users" /> User directory
             <span className="nav-meta">50k</span>
           </button>
           <button
@@ -79,11 +82,11 @@ export default function App() {
             aria-current={dataset === 'inventory' ? 'page' : undefined}
             onClick={() => switchDataset('inventory')}
           >
-            <span aria-hidden="true">◇</span> Product inventory
+            <Icon name="inventory" /> Product inventory
             <span className="nav-meta">50k</span>
           </button>
           <a className="nav-item" href="#methodology">
-            <span aria-hidden="true">↗</span> Performance lab
+            <Icon name="external" /> Performance lab
           </a>
         </nav>
         <div className="saved-views">
@@ -110,7 +113,7 @@ export default function App() {
                     if (name) renameView(view.id, name);
                   }}
                 >
-                  ✎
+                  <Icon name="edit" />
                 </button>
                 <button
                   className="micro-button"
@@ -125,7 +128,7 @@ export default function App() {
                     })
                   }
                 >
-                  ⧉
+                  <Icon name="copy" />
                 </button>
                 <button
                   className="micro-button"
@@ -133,7 +136,7 @@ export default function App() {
                   aria-label={`Delete ${view.name}`}
                   onClick={() => deleteView(view.id)}
                 >
-                  ×
+                  <Icon name="trash" />
                 </button>
               </div>
             ))
@@ -165,7 +168,7 @@ export default function App() {
               aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
               onClick={toggleTheme}
             >
-              {theme === 'light' ? '☾' : '☀'}
+              <Icon name={theme === 'light' ? 'moon' : 'sun'} />
             </button>
             <button
               className="avatar-button"
@@ -181,6 +184,7 @@ export default function App() {
         <main className="main-content">
           {dataset === 'users' ? (
             <DatasetExplorer<UserRecord>
+              key="users"
               dataset="users"
               title="User directory"
               description="Explore account health, permissions, and team membership across a large, deterministic dataset."
@@ -203,6 +207,7 @@ export default function App() {
             />
           ) : (
             <DatasetExplorer<InventoryRecord>
+              key="inventory"
               dataset="inventory"
               title="Product inventory"
               description="Analyze product availability, pricing, and stock without losing table context."
@@ -225,17 +230,10 @@ export default function App() {
             />
           )}
 
-          <section className="engineering-note" id="methodology">
-            <div>
-              <span className="eyebrow">Performance architecture</span>
-              <h2>Large data, small render surface.</h2>
-            </div>
-            <p>
-              TanStack Table computes stable table state while TanStack Virtual mounts only the
-              viewport. Run the reproducible benchmark to measure this build on your own hardware.
-              Edits remain in memory for this session and are never presented as remotely saved.
-            </p>
-          </section>
+          <PerformanceLab
+            recordCount={dataset === 'users' ? users.length : inventory.length}
+            records={dataset === 'users' ? users : inventory}
+          />
         </main>
       </div>
       <Dialog
@@ -257,13 +255,15 @@ export default function App() {
               <strong>Row density</strong>
               <small>Controls how many records fit in the viewport.</small>
             </span>
-            <select
+            <Select
+              ariaLabel="Row density"
               value={density}
-              onChange={(event) => setDensity(event.target.value as 'compact' | 'comfortable')}
-            >
-              <option value="comfortable">Comfortable</option>
-              <option value="compact">Compact</option>
-            </select>
+              options={[
+                { value: 'comfortable', label: 'Comfortable' },
+                { value: 'compact', label: 'Compact' },
+              ]}
+              onChange={(value) => setDensity(value as 'compact' | 'comfortable')}
+            />
           </label>
         </div>
       </Dialog>

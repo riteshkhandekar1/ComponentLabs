@@ -14,6 +14,8 @@ import {
 } from '@tanstack/react-table';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import type { Density } from '../../stores/preferences';
+import { Icon } from '../Icon';
+import { Select } from '../Select';
 
 export interface DataTableProps<TData extends object> {
   data: TData[];
@@ -78,12 +80,13 @@ export function DataTable<TData extends object>({
   const tableWidth = table
     .getVisibleLeafColumns()
     .reduce((width, column) => width + column.getSize(), 0);
+  const fullTableWidth = tableWidth + 44 + (onInspectRow ? 62 : 0);
   const virtualizer = useVirtualizer({
     count: visibleRows.length,
     getScrollElement: () => scrollRef.current,
     estimateSize: () => rowHeight,
     overscan: 8,
-    initialRect: { width: tableWidth, height: 520 },
+    initialRect: { width: fullTableWidth, height: 520 },
   });
   const selectedCountOnPage = visibleRows.filter((row) => selectedIds.has(row.id)).length;
   const allPageSelected = visibleRows.length > 0 && selectedCountOnPage === visibleRows.length;
@@ -132,7 +135,7 @@ export function DataTable<TData extends object>({
   return (
     <div className="table-shell">
       <div className="table-scroll" ref={scrollRef} tabIndex={0} aria-label="Dataset rows">
-        <table className="data-table" style={{ width: Math.max(tableWidth, 920) }}>
+        <table className="data-table" style={{ width: Math.max(fullTableWidth, 920) }}>
           <thead>
             <tr>
               <th className="selection-column">
@@ -185,7 +188,7 @@ export function DataTable<TData extends object>({
                         aria-label={`Inspect ${row.id}`}
                         onClick={() => onInspectRow(row.original)}
                       >
-                        ↗
+                        <Icon name="external" />
                       </button>
                     </td>
                   )}
@@ -201,20 +204,19 @@ export function DataTable<TData extends object>({
         </span>
         <label>
           Rows
-          <select
-            value={pageSize}
-            onChange={(event) => {
-              const size = Number(event.target.value);
+          <Select
+            ariaLabel="Rows per page"
+            value={String(pageSize)}
+            options={[100, 250, 500, 1000].map((size) => ({
+              value: String(size),
+              label: String(size),
+            }))}
+            onChange={(nextValue) => {
+              const size = Number(nextValue);
               table.setPageSize(size);
               onPageSizeChange(size);
             }}
-          >
-            {[100, 250, 500, 1000].map((size) => (
-              <option key={size} value={size}>
-                {size}
-              </option>
-            ))}
-          </select>
+          />
         </label>
         <button
           className="button secondary compact-button"

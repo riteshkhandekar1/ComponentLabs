@@ -1,4 +1,9 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+async function choose(page: Page, name: string, option: string) {
+  await page.getByRole('combobox', { name, exact: true }).click();
+  await page.getByRole('option', { name: option, exact: true }).click();
+}
 
 test('explores, filters, edits, saves, imports, exports, and switches theme', async ({ page }) => {
   await page.goto('/');
@@ -9,14 +14,14 @@ test('explores, filters, edits, saves, imports, exports, and switches theme', as
   await expect(page.getByText('1 matching filters')).toBeVisible();
 
   await page.getByRole('button', { name: /Filters/ }).click();
-  await page.getByLabel('Filter field').selectOption('role');
-  await page.getByLabel('Filter operator').selectOption('equals');
-  await page.getByLabel('Filter value').selectOption('Admin');
+  await choose(page, 'Filter field', 'Role');
+  await choose(page, 'Filter operator', 'equals');
+  await choose(page, 'Filter value', 'Admin');
   await page.getByRole('button', { name: 'Add filter' }).click();
   await expect(page.getByText('1 matching filters')).toBeVisible();
-  await page.getByLabel('Filter field').selectOption('status');
-  await page.getByLabel('Filter operator').selectOption('equals');
-  await page.getByLabel('Filter value').selectOption('Active');
+  await choose(page, 'Filter field', 'Status');
+  await choose(page, 'Filter operator', 'equals');
+  await choose(page, 'Filter value', 'Active');
   await page.getByRole('button', { name: 'Add filter' }).click();
   await expect(page.getByText('1 matching filters')).toBeVisible();
 
@@ -59,6 +64,9 @@ test('explores, filters, edits, saves, imports, exports, and switches theme', as
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.keyboard.press('Control+KeyK');
   await expect(page.getByRole('searchbox', { name: 'Search all fields' })).toBeFocused();
+
+  await page.getByRole('button', { name: 'Run local benchmark' }).click();
+  await expect(page.locator('.benchmark-metrics strong').nth(1)).toContainText('ms');
 });
 
 test('shows actionable validation for malformed imports', async ({ page }) => {
@@ -72,4 +80,34 @@ test('shows actionable validation for malformed imports', async ({ page }) => {
   });
   await expect(page.getByRole('alert')).toContainText('Import failed');
   await expect(page.getByRole('alert')).toContainText('name');
+});
+
+test('keeps table columns aligned and resets dataset-specific filters', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  await page.waitForSelector('tbody tr');
+
+  const alignment = await page.evaluate(() => {
+    const headerCells = [...document.querySelectorAll('thead th')];
+    const firstRowCells = [...document.querySelectorAll('tbody tr:first-child td')];
+    return headerCells.map((header, index) => {
+      const headerRect = header.getBoundingClientRect();
+      const rowRect = firstRowCells[index]?.getBoundingClientRect();
+      return Math.abs(headerRect.left - (rowRect?.left ?? 0));
+    });
+  });
+  expect(Math.max(...alignment)).toBeLessThanOrEqual(1);
+
+  await page.getByRole('button', { name: /Filters/ }).click();
+  await choose(page, 'Filter field', 'Role');
+  await choose(page, 'Filter value', 'Admin');
+  await page.getByRole('button', { name: 'Add filter' }).click();
+  await page.getByRole('button', { name: 'Product inventory' }).click();
+  await expect(page.locator('.filter-chip')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Product inventory' })).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+  ).toBe(true);
 });

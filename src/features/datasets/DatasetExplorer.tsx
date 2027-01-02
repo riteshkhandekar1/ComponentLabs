@@ -3,6 +3,8 @@ import type { ColumnDef, SortingState, VisibilityState } from '@tanstack/react-t
 import { DataTable } from '../../components/DataTable/DataTable';
 import { FilterBuilder } from '../../components/FilterBuilder';
 import { Dialog } from '../../components/dialogs/Dialog';
+import { Icon } from '../../components/Icon';
+import { Select } from '../../components/Select';
 import { CsvError, serializeCsv } from '../../lib/csv';
 import { applyFilters } from '../../lib/filters';
 import { usePreferences } from '../../stores/preferences';
@@ -218,7 +220,7 @@ export function DatasetExplorer<TData extends object>({
               title="Export current page"
               onClick={() => downloadCsv('page')}
             >
-              ▾
+              <Icon name="chevronDown" size={15} />
             </button>
           </div>
         </div>
@@ -227,7 +229,7 @@ export function DatasetExplorer<TData extends object>({
       <section className="explorer-panel" aria-label={`${title} table`}>
         <div className="table-toolbar">
           <label className="table-search">
-            <span aria-hidden="true">⌕</span>
+            <Icon name="search" />
             <span className="sr-only">Search all fields</span>
             <input
               type="search"
@@ -256,14 +258,15 @@ export function DatasetExplorer<TData extends object>({
             </button>
             <label className="density-select">
               <span className="sr-only">Row density</span>
-              <select
-                aria-label="Row density"
+              <Select
+                ariaLabel="Row density"
                 value={density}
-                onChange={(event) => setDensity(event.target.value as 'compact' | 'comfortable')}
-              >
-                <option value="comfortable">Comfortable</option>
-                <option value="compact">Compact</option>
-              </select>
+                options={[
+                  { value: 'comfortable', label: 'Comfortable' },
+                  { value: 'compact', label: 'Compact' },
+                ]}
+                onChange={(value) => setDensity(value as 'compact' | 'comfortable')}
+              />
             </label>
             <button
               className="button secondary"

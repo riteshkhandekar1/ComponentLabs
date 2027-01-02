@@ -27,3 +27,4 @@ benchmark-results
 *.njsproj
 *.sln
 *.sw?
+.vercel

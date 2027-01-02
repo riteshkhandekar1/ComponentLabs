@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { FilterCondition, FilterField, FilterOperator } from '../types/filters';
+import { Select } from './Select';
 
 const operatorLabels: Record<FilterOperator, string> = {
   contains: 'contains',
@@ -54,51 +55,47 @@ export function FilterBuilder<TData>({ fields, conditions, onChange }: FilterBui
     <div className="filter-builder">
       <label>
         <span className="sr-only">Filter field</span>
-        <select
-          aria-label="Filter field"
+        <Select
+          ariaLabel="Filter field"
           value={fieldKey}
-          onChange={(event) => {
-            const field = fields.find((item) => String(item.key) === event.target.value);
-            setFieldKey(event.target.value);
+          options={fields.map((field) => ({
+            value: String(field.key),
+            label: field.label,
+          }))}
+          onChange={(nextValue) => {
+            const field = fields.find((item) => String(item.key) === nextValue);
+            setFieldKey(nextValue);
             setOperator(field?.operators[0] ?? 'contains');
           }}
-        >
-          {fields.map((field) => (
-            <option key={String(field.key)} value={String(field.key)}>
-              {field.label}
-            </option>
-          ))}
-        </select>
+        />
       </label>
       <label>
         <span className="sr-only">Filter operator</span>
-        <select
-          aria-label="Filter operator"
+        <Select
+          ariaLabel="Filter operator"
           value={operator}
-          onChange={(event) => setOperator(event.target.value as FilterOperator)}
-        >
-          {selectedField.operators.map((item) => (
-            <option key={item} value={item}>
-              {operatorLabels[item]}
-            </option>
-          ))}
-        </select>
+          options={selectedField.operators.map((item) => ({
+            value: item,
+            label: operatorLabels[item],
+          }))}
+          onChange={(nextValue) => setOperator(nextValue as FilterOperator)}
+        />
       </label>
       <label className="filter-value">
         <span className="sr-only">Filter value</span>
         {selectedField.type === 'select' || selectedField.type === 'boolean' ? (
-          <select
-            aria-label="Filter value"
+          <Select
+            ariaLabel="Filter value"
             value={value}
-            onChange={(event) => setValue(event.target.value)}
-          >
-            <option value="">Choose a value</option>
-            {selectedField.options?.map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: '', label: 'Choose a value' },
+              ...(selectedField.options ?? []).map((option) => ({
+                value: option,
+                label: option,
+              })),
+            ]}
+            onChange={setValue}
+          />
         ) : (
           <input
             aria-label="Filter value"
